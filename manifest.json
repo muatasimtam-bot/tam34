@@ -1,0 +1,15 @@
+{
+  "name": "Tam34",
+  "short_name": "Tam34",
+  "start_url": "/tam34/tam34.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#22c55e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
