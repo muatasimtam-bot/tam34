@@ -93,7 +93,7 @@ document.getElementById('totalSongs').innerText=songs.length;
 let html = songs.length? '':'<p>لسه ما عندك أغاني، أضف من الإدارة.</p>';
 let adminHtml = songs.length? '':'<p>لا توجد أغاني.</p>';
 songs.forEach((s,i)=>{
-let item=`<div class="song"><div><b>${s.name}</b><br><small>${s.artist} - ${s.type}</small></div><div><span class="badge">▶ تشغيل</span> <button onclick="delSong(${i})" style="background:#ef4444;border:none;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer">حذف</button></div></div>`;
+let item=`<div class="song"><div><b>${s.name}</b><br><small>${s.artist} - ${s.type}</small></div><div><span class="badge">▶ تشغيل</span> <button onclick="delSong(${i})" style="background:#ef4444;border:none;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer">حذف</button><button onclick="toggleFav(${i})">❤️</button></div></div>`;
 html+=item; adminHtml+=item;
 });
 document.getElementById('songList').innerHTML=html;
@@ -130,6 +130,15 @@ document.querySelectorAll('.song').forEach(el=>{
 el.style.display=el.innerText.toLowerCase().includes(q)?'':'none';
 });
 }
-</script> 
+</script>
+  <script>
+let favs=JSON.parse(localStorage.getItem('favs')||'[]');
+function toggleFav(i){
+let s=songs[i].name;
+if(favs.includes(s)){favs=favs.filter(x=>x!==s);alert('اتشالت من المفضلة 💔');}
+else{favs.push(s);alert('اتضافت للمفضلة ❤️');}
+localStorage.setItem('favs',JSON.stringify(favs));
+}
+</script>
 </body>
 </html>
