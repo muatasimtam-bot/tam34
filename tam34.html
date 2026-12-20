@@ -10,7 +10,7 @@
 <title>Tam34 - نقل أغاني بالواي فاي</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-body{background:#0f172a;color:#fff;min-height:100vh}
+body{background:linear-gradient(rgba(0,0,0,0.45),rgba(0,0,0,0.7)),url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200');background-attachment:fixed;background-size:cover;background-position:center;color:#fff;min-height:100vh;padding-bottom:90px}
 header{background:#16213e;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
 .logo{display:flex;align-items:center;gap:10px}
 .logo-icon{width:44px;height:44px;background:linear-gradient(135deg,#22c55e,#3b82f6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
@@ -109,6 +109,18 @@ function addFiles(){let f=document.getElementById('fileInput').files;if(!f.lengt
 function delSong(i){if(confirm('تحذف الأغنية دي؟')){songs.splice(i,1);save();}}
 function clearAll(){if(confirm('تمسح كل الأغاني؟')){songs=[];save();}}
 render();
+</script>
+  <div id="player" style="position:fixed;bottom:0;left:0;right:0;background:#111827;border-top:2px solid #22c55e;padding:10px 15px;display:flex;align-items:center;gap:12px;z-index:999">
+<img src="https://cdn-icons-png.flaticon.com/512/727/727218.png" style="width:48px;height:48px;border-radius:10px">
+<div style="flex:1"><b id="pTitle" style="display:block;font-size:14px">اختار أغنية للتشغيل 🎵</b>
+<input id="pProgress" type="range" value="0" style="width:100%;accent-color:#22c55e"></div>
+<button onclick="togglePlay()" id="playBtn" style="background:#22c55e;border:none;width:50px;height:50px;border-radius:50%;font-size:22px">▶️</button>
+</div>
+<audio id="audio" ontimeupdate="updateProgress()"></audio>
+<script>
+let audio=document.getElementById('audio');
+function togglePlay(){if(audio.paused){audio.play();document.getElementById('playBtn').innerText='⏸️'}else{audio.pause();document.getElementById('playBtn').innerText='▶️'}}
+function updateProgress(){if(audio.duration){document.getElementById('pProgress').value=(audio.currentTime/audio.duration)*100}}
 </script>
 </body>
 </html>
