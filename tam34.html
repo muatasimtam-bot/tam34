@@ -134,7 +134,7 @@ el.style.display=el.innerText.toLowerCase().includes(q)?'':'none';
   <script>
 let favs=JSON.parse(localStorage.getItem('favs')||'[]');
 function toggleFav(i){
-let s=songs[i].name;
+let s=userSongs[i].name;
 if(favs.includes(s)){favs=favs.filter(x=>x!==s);alert('اتشالت من المفضلة 💔');}
 else{favs.push(s);alert('اتضافت للمفضلة ❤️');}
 localStorage.setItem('favs',JSON.stringify(favs));
