@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tam34</title>
+<style>1 
+body{margin:0;font-family:sans-serif;background:#0B3D2E;color:white;text-align:center}
+header{padding:20px;font-size:28px;font-weight:bold}
+.logo{font-size:42px;color:#4ADE80}
+.card{background:white;color:#0B3D2E;margin:15px;border-radius:20px;padding:20px}
+button{width:100%;padding:15px;margin:8px 0;border:none;border-radius:15px;background:#0B3D2E;color:white;font-size:18px;font-weight:bold}
+button.green{background:#22C55E}
+input{width:100%;padding:10px;margin:10px 0}
+.green-box{background:#14532D;padding:15px;border-radius:15px;margin:15px}
+</style>
+</head>
+<body>
+<header><div class="logo">Tam34</div><div>نقل أغاني بالواي فاي</div></header>
+<div class="card">
+<h3>🎵 أرسل أغنية</h3>
+<input type="file" id="fileInput" accept="audio/*">
+<button onclick="sendSong()">عمل باركود للإرسال</button>
+<div id="result"></div>
+</div>
+<div class="card">
+<h3>📥 استلم أغنية</h3>
+<button class="green" onclick="alert('افتح الكاميرا وامسح باركود صاحبك')">امسح باركود</button>
+</div>
+<div class="green-box">
+<h3>🌍 والدنيا أخضر</h3>
+<p>قسم التطوعية - حملات نظافة وتشجير للشباب</p>
+<button class="green" onclick="alert('قريبا: حملات التطوع في منطقتك')">شوف حملات التطوع</button>
+</div>
+<script>
+function sendSong(){
+let f=document.getElementById('fileInput').files[0];
+if(!f){alert('اختار أغنية أول');return;}
+let url=URL.createObjectURL(f);
+document.getElementById('result').innerHTML='<p>تم اختيار: '+f.name+'</p>'+'<a href="'+url+'" download="'+f.name+'" style="color:green;font-weight:bold">اضغط هنا لتحميل / مشاركة الأغنية</a>';
+}
+</script>
+</body>
+</html>
