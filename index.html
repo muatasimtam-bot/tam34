@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#22c55e">
+<title>Tam34 - نقل أغاني بالواي فاي</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.8)),url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200');background-attachment:fixed;background-size:cover;background-position:center;color:#fff;min-height:100vh;padding-bottom:100px}
+header{background:#16213e;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:44px;height:44px;background:linear-gradient(135deg,#22c55e,#3b82f6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.logo b{font-size:20px}.logo span{font-size:12px;color:#94a3b8;display:block}
+.menu-btn{font-size:26px;background:none;border:none;color:#fff;cursor:pointer}
+.drawer{position:fixed;top:0;right:-280px;width:260px;height:100%;background:#1e293b;padding:20px;transition:.3s;z-index:20}
+.drawer.open{right:0}
+.drawer h3{margin-bottom:15px;color:#22c55e}
+.drawer button{display:block;width:100%;text-align:right;padding:12px;background:#0f172a;border:none;color:#fff;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:16px}
+.drawer button:hover{background:#22c55e}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:15}
+.overlay.show{display:block}
+main{padding:16px;max-width:600px;margin:auto}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:18px;margin-bottom:8px}
+.card p{color:#94a3b8;font-size:14px;line-height:1.6}
+.btn{background:#22c55e;color:#fff;border:none;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;width:100%;margin-top:10px;font-size:16px}
+.btn.blue{background:#3b82f6}.btn.red{background:#ef4444}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin-top:8px}
+.song{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:12px;border-radius:12px;margin-top:8px;gap:8px;flex-wrap:wrap}
+.song b{font-size:15px}.song small{color:#94a3b8}
+.song-actions{display:flex;gap:6px;align-items:center}
+.song-actions button{border:none;padding:6px 10px;border-radius:8px;cursor:pointer;color:#fff;font-size:13px}
+.stat{display:flex;gap:10px}.stat div{flex:1;background:#0f172a;padding:12px;border-radius:12px;text-align:center}.stat b{font-size:22px;color:#22c55e;display:block}
+.hidden{display:none}
+.status-msg{margin-top:10px;font-weight:bold;color:#e2e8f0 !important;word-break:break-word}
+.status-msg a{color:#22c55e;text-decoration:underline;display:inline-block;margin-top:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">34</div>
+    <div><b>Tam34</b><span>نقل أغاني بالواي فاي</span></div>
+  </div>
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="drawer" id="drawer">
+  <h3>☰ القائمة</h3>
+  <button onclick="showPage('home')">🏠 الرئيسية</button>
+  <button onclick="showPage('songs')">🎵 أغانيي</button>
+  <button onclick="showPage('admin')">⚙️ الإدارة</button>
+  <button onclick="showPage('about')">ℹ️ حول التطبيق</button>
+  <button onclick="toggleMenu()" style="background:#ef4444">✖ إغلاق</button>
+</div>
+
+<main>
+  <!-- الرئيسية -->
+  <div id="page-home">
+    <div class="card">
+      <h2>📤 إرسال عبر الإنترنت</h2>
+      <p>اختر ملف وأرسله لأي جهاز باستخدام كود الغرفة</p>
+      <input type="file" id="netFile">
+      <input placeholder="كود الغرفة مثلا: 1234" id="netCodeSend">
+      <button class="btn" onclick="netSend()">إرسال الملف</button>
+      <p id="netSendStatus" class="status-msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>📥 استقبال</h2>
+      <p>اكتب نفس الكود الموجود عند المرسل عشان تستقبل الملف</p>
+      <input placeholder="اكتب كود الغرفة مثلا: 1234" id="netCodeRecv">
+      <button class="btn blue" onclick="netReceive()">دخول الغرفة</button>
+      <p id="netRecvStatus" class="status-msg"></p>
+    </div>
+
+    <div class="stat">
+      <div><b id="totalSongs">0</b>أغنية</div>
+      <div><b id="totalDown">0</b>تحميل</div>
+      <div><b>WiFi</b>متصل</div>
+    </div>
+  </div>
+
+  <!-- أغانيي -->
+  <div id="page-songs" class="hidden">
+    <input id="searchInput" oninput="filterSongs()" placeholder="🔍 ابحث عن أغنية أو فنان...">
+    <div class="card" style="margin-top:10px">
+      <h2>🎵 أغانيي</h2>
+      <div id="songList"></div>
+    </div>
+  </div>
+
+  <!-- الإدارة -->
+  <div id="page-admin" class="hidden">
+    <div class="card">
+      <h2>📁 رفع ملفات صوتية من جهازك</h2>
+      <p>اختر أغنية أو أكثر من الهاتف أو الكمبيوتر لتشغيلها داخل التطبيق:</p>
+      <input type="file" id="fileInput" accept="audio/*" multiple>
+      <button class="btn blue" onclick="addFiles()">⬆️ رفع وحفظ الملفات</button>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ إضافة بيانات أغنية يدوياً</h2>
+      <p>أضف اسم أغنية وفنان (بدون ملف صوتي):</p>
+      <input id="songName" placeholder="اسم الأغنية">
+      <input id="songArtist" placeholder="اسم الفنان">
+      <select id="songType">
+        <option>أغاني سودانية</option>
+        <option>أغاني عربية</option>
+        <option>أغاني أجنبية</option>
+        <option>راب</option>
+      </select>
+      <button class="btn" onclick="addSongManually()">➕ إضافة أغنية</button>
+      <button class="btn red" onclick="clearAll()">🗑️ مسح كل الأغاني</button>
+    </div>
+
+    <div class="card">
+      <h2>📋 إدارة الأغاني</h2>
+      <div id="adminList"></div>
+    </div>
+  </div>
+
+  <!-- حول -->
+  <div id="page-about" class="hidden">
+    <div class="card">
+      <h2>ℹ️ حول Tam34</h2>
+      <p>تطبيق سوداني لنقل الأغاني بالواي فاي والإنترنت.<br>الإصدار: 2.1<br>المطور: معتصم تام<br><br>© 2026 Tam34</p>
+    </div>
+  </div>
+</main>
+
+<!-- مشغل الصوت السفلي -->
+<div id="player" style="position:fixed;bottom:0;left:0;right:0;background:#111827;border-top:2px solid #22c55e;padding:10px 15px;display:flex;align-items:center;gap:12px;z-index:999">
+  <img src="https://cdn-icons-png.flaticon.com/512/727/727218.png" style="width:44px;height:44px;border-radius:10px" alt="music">
+  <div style="flex:1;min-width:0">
+    <b id="pTitle" style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">اختر أغنية للتشغيل 🎵</b>
+    <input id="pProgress" type="range" value="0" min="0" max="100" style="width:100%;accent-color:#22c55e;margin-top:4px;padding:0">
+  </div>
+  <button onclick="togglePlay()" id="playBtn" style="background:#22c55e;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;cursor:pointer;flex-shrink:0">▶️</button>
+</div>
+<audio id="audio" ontimeupdate="updateProgress()" onended="onSongEnded()"></audio>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+let songs = JSON.parse(localStorage.getItem('tam34_songs') || '[]');
+let favs = JSON.parse(localStorage.getItem('tam34_favs') || '[]');
+let totalDownloads = parseInt(localStorage.getItem('tam34_downloads') || '0', 10);
+let audio = document.getElementById('audio');
+
+function save() {
+  try {
+    localStorage.setItem('tam34_songs', JSON.stringify(songs));
+  } catch (e) {
+    alert('مساحة التخزين في المتصفح ممتلئة! امسح بعض الأغاني الكبيرة وحاول مجدداً.');
+  }
+  render();
+}
+
+function updateStats() {
+  document.getElementById('totalSongs').innerText = songs.length;
+  document.getElementById('totalDown').innerText = totalDownloads;
+}
+
+function incrementDownloads() {
+  totalDownloads += 1;
+  localStorage.setItem('tam34_downloads', totalDownloads);
+  updateStats();
+}
+
+function render() {
+  updateStats();
+  let emptySongMsg = '<p>لسه ما عندك أغاني، أضف أو ارفع من قسم الإدارة.</p>';
+  let emptyAdminMsg = '<p>لا توجد أغاني.</p>';
+  let html = songs.length ? '' : emptySongMsg;
+  let adminHtml = songs.length ? '' : emptyAdminMsg;
+
+  songs.forEach((s, i) => {
+    let isFav = favs.includes(s.name);
+    let favIcon = isFav ? '❤️' : '🤍';
+    let item = `
+      <div class="song">
+        <div style="flex:1;min-width:140px">
+          <b>${s.name}</b><br>
+          <small>${s.artist} - ${s.type}</small>
+        </div>
+        <div class="song-actions">
+          <button onclick="playSong(${i})" style="background:#1db954">▶ تشغيل</button>
+          <button onclick="toggleFav(${i})" style="background:#334155">${favIcon}</button>
+          <button onclick="delSong(${i})" style="background:#ef4444">حذف</button>
+        </div>
+      </div>`;
+    html += item;
+    adminHtml += item;
+  });
+
+  document.getElementById('songList').innerHTML = html;
+  document.getElementById('adminList').innerHTML = adminHtml;
+  filterSongs();
+}
+
+function toggleMenu() {
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+function closeMenu() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function showPage(p) {
+  ['home', 'songs', 'admin', 'about'].forEach(x => {
+    document.getElementById('page-' + x).classList.add('hidden');
+  });
+  document.getElementById('page-' + p).classList.remove('hidden');
+  closeMenu();
+  window.scrollTo(0, 0);
+}
+
+function playSong(i) {
+  let s = songs[i];
+  if (!s.url) {
+    alert('الأغنية دي ما فيها ملف صوتي، امسحها وارفعها من زر (رفع ملفات صوتية) في قسم الإدارة.');
+    return;
+  }
+  audio.src = s.url;
+  document.getElementById('pTitle').textContent = s.name + ' - ' + s.artist;
+  audio.play().then(() => {
+    document.getElementById('playBtn').textContent = '⏸️';
+  }).catch(() => {
+    alert('تعذر تشغيل الملف الصوتي.');
+  });
+}
+
+function togglePlay() {
+  if (!audio.src) {
+    alert('اختر أغنية أولاً للتشغيل');
+    return;
+  }
+  if (audio.paused) {
+    audio.play();
+    document.getElementById('playBtn').innerText = '⏸️';
+  } else {
+    audio.pause();
+    document.getElementById('playBtn').innerText = '▶️';
+  }
+}
+
+function updateProgress() {
+  if (audio.duration) {
+    document.getElementById('pProgress').value = (audio.currentTime / audio.duration) * 100;
+  }
+}
+
+function onSongEnded() {
+  document.getElementById('playBtn').innerText = '▶️';
+  document.getElementById('pProgress').value = 0;
+}
+
+document.getElementById('pProgress').addEventListener('input', function () {
+  if (audio.duration) {
+    audio.currentTime = (this.value / 100) * audio.duration;
+  }
+});
+
+function addSongManually() {
+  let n = document.getElementById('songName').value.trim();
+  let a = document.getElementById('songArtist').value.trim() || 'غير معروف';
+  let t = document.getElementById('songType').value;
+  if (!n) {
+    alert('اكتب اسم الأغنية');
+    return;
+  }
+  songs.push({ name: n, artist: a, type: t });
+  document.getElementById('songName').value = '';
+  document.getElementById('songArtist').value = '';
+  save();
+  alert('تمت الإضافة ✅');
+  showPage('songs');
+}
+
+function addFiles() {
+  let files = document.getElementById('fileInput').files;
+  if (!files.length) {
+    alert('اختر ملف صوتي أولاً');
+    return;
+  }
+  let loaded = 0;
+  [...files].forEach(file => {
+    let reader = new FileReader();
+    reader.onload = function (e) {
+      let cleanName = file.name.replace(/\.[^/.]+$/, '');
+      songs.push({ name: cleanName, artist: 'من جهازي', type: 'محلية', url: e.target.result });
+      loaded++;
+      if (loaded === files.length) {
+        save();
+        document.getElementById('fileInput').value = '';
+        alert('تم رفع وحفظ الملفات بنجاح ✅');
+        showPage('songs');
+      }
+    };
+    reader.onerror = function () {
+      alert('حدث خطأ أثناء قراءة الملف: ' + file.name);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function delSong(i) {
+  if (confirm('تحذف الأغنية دي؟')) {
+    songs.splice(i, 1);
+    save();
+  }
+}
+
+function clearAll() {
+  if (confirm('تمسح كل الأغاني؟')) {
+    songs = [];
+    save();
+  }
+}
+
+function filterSongs() {
+  let input = document.getElementById('searchInput');
+  let q = input ? input.value.toLowerCase() : '';
+  document.querySelectorAll('#songList .song').forEach(el => {
+    el.style.display = el.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function toggleFav(i) {
+  let s = songs[i].name;
+  if (favs.includes(s)) {
+    favs = favs.filter(x => x !== s);
+  } else {
+    favs.push(s);
+  }
+  localStorage.setItem('tam34_favs', JSON.stringify(favs));
+  render();
+}
+
+// ===== إرسال واستقبال عبر PeerJS مع معالجة الأخطاء =====
+let netPeer = null, netFileData = null, netFileName = '', netFileType = '';
+
+function resetPeer() {
+  if (netPeer) {
+    try { netPeer.destroy(); } catch (e) {}
+    netPeer = null;
+  }
+}
+
+function netSend() {
+  let f = document.getElementById('netFile').files[0];
+  let code = document.getElementById('netCodeSend').value.trim() || '1234';
+  let statusEl = document.getElementById('netSendStatus');
+
+  if (!f) {
+    alert('اختر ملف أولاً');
+    return;
+  }
+  statusEl.innerText = 'جاري التجهيز... خلي الصفحة مفتوحة';
+
+  let r = new FileReader();
+  r.onload = function (e) {
+    netFileData = e.target.result;
+    netFileName = f.name;
+    netFileType = f.type || 'application/octet-stream';
+
+    resetPeer();
+    netPeer = new Peer('tam-' + code + '-sender');
+
+    netPeer.on('open', function () {
+      statusEl.innerText = 'جاهز ✅ افتح الجهاز الثاني واكتب الكود (' + code + ') واضغط دخول الغرفة.';
+    });
+
+    netPeer.on('connection', function (c) {
+      statusEl.innerText = 'اتصل جهاز... جاري إرسال الملف...';
+      c.on('open', function () {
+        c.send({ name: netFileName, type: netFileType, data: netFileData });
+        statusEl.innerText = 'تم الإرسال بنجاح ✅ (' + netFileName + ')';
+      });
+      c.on('error', function (err) {
+        statusEl.innerText = 'حدث خطأ أثناء الإرسال: ' + err;
+      });
+    });
+
+    netPeer.on('error', function (err) {
+      if (err.type === 'unavailable-id') {
+        statusEl.innerText = '❌ هذا الكود مستخدم حالياً، جرب كوداً آخر (مثل 5678).';
+      } else {
+        statusEl.innerText = '❌ خطأ في الاتصال: ' + err.type;
+      }
+    });
+  };
+  r.onerror = function () {
+    statusEl.innerText = '❌ فشل في قراءة الملف من جهازك.';
+  };
+  r.readAsArrayBuffer(f);
+}
+
+function netReceive() {
+  let code = document.getElementById('netCodeRecv').value.trim() || '1234';
+  let statusEl = document.getElementById('netRecvStatus');
+
+  statusEl.innerText = 'جاري الاتصال بالغرفة...';
+  resetPeer();
+
+  netPeer = new Peer('tam-' + code + '-recv-' + Math.floor(Math.random() * 10000));
+
+  netPeer.on('open', function () {
+    let c = netPeer.connect('tam-' + code + '-sender');
+
+    c.on('open', function () {
+      statusEl.innerText = 'متصل ✅ في انتظار وصول الملف...';
+    });
+
+    c.on('data', function (d) {
+      let blob = new Blob([d.data], { type: d.type || 'application/octet-stream' });
+      let url = URL.createObjectURL(blob);
+      let a = document.createElement('a');
+      a.href = url;
+      a.download = d.name;
+      a.innerText = '⬇️ اضغط هنا لتحميل: ' + d.name;
+      a.onclick = function () {
+        incrementDownloads();
+      };
+
+      statusEl.innerHTML = 'وصل الملف بنجاح ✅<br>';
+      statusEl.appendChild(a);
+      a.click();
+      incrementDownloads();
+    });
+
+    c.on('error', function (err) {
+      statusEl.innerText = '❌ تعذر الاتصال بالمرسل: ' + err;
+    });
+  });
+
+  netPeer.on('error', function (err) {
+    if (err.type === 'peer-unavailable') {
+      statusEl.innerText = '❌ لم يتم العثور على مرسل بهذا الكود (' + code + '). تأكد من أن الجهاز الآخر جاهز ومفتوح.';
+    } else {
+      statusEl.innerText = '❌ خطأ في الاتصال: ' + err.type;
+    }
+  });
+}
+
+render();
+</script>
+</body>
+</html>
