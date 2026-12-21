@@ -4,27 +4,68 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tam34 — نقل الأغاني والملفات عبر الإنترنت</title>
+  <!-- مكتبة Supabase الرسمية -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #071311;
-      --panel: rgba(13, 35, 31, 0.86);
-      --border: rgba(52, 211, 153, 0.25);
+      --panel: rgba(13, 35, 31, 0.88);
+      --border: rgba(52, 211, 153, 0.28);
       --accent: #10b981;
-      --accent-dark: #064e3b;
       --blue: #0ea5e9;
+      --purple-1: #6d28d9;
+      --purple-2: #a855f7;
+      --pink: #ec4899;
+      --amber: #fbbf24;
       --text: #ecfdf5;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(circle at top right, #113c34, var(--bg) 60%);
+      background: radial-gradient(circle at top right, #1d1140, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+    }
+
+    /* الشريط البنفسجي المتحرك في الأعلى */
+    .ticker-wrap {
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2), var(--pink), var(--purple-1));
+      background-size: 200% 100%;
+      animation: gradMove 8s linear infinite;
+      color: #ffffff;
+      padding: 9px 0;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      white-space: nowrap;
+    }
+    .ticker-wrap:hover .ticker-move { animation-play-state: paused; }
+    .ticker-move {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 22s linear infinite;
+    }
+    .ticker-item {
+      margin-left: 48px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes gradMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
     }
 
     header {
@@ -33,22 +74,28 @@
       align-items: center;
       padding: 16px 24px;
       border-bottom: 1px solid var(--border);
-      background: rgba(7, 19, 17, 0.75);
+      background: rgba(7, 19, 17, 0.78);
       backdrop-filter: blur(10px);
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), var(--blue));
-      display: grid; place-items: center; font-weight: 800; color: #04100d;
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--purple-2), var(--accent));
+      display: grid; place-items: center; font-weight: 900; color: #fff;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
     }
-    .brand h1 { margin: 0; font-size: 1.15rem; }
-    .brand small { color: var(--muted); }
+    .brand h1 {
+      margin: 0; font-size: 1.2rem;
+      background: linear-gradient(90deg, #a7f3d0, #c4b5fd, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand small { color: #d8b4fe; font-weight: 600; }
 
     .container {
-      width: min(1050px, 92%);
-      margin: 28px auto;
+      width: min(1060px, 92%);
+      margin: 26px auto;
       display: grid;
       gap: 20px;
       flex: 1;
@@ -66,49 +113,68 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 22px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
     }
 
-    .card h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    .card h2 {
+      margin: 0 0 8px; font-size: 1.15rem;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card.receive-card h2 {
+      background: linear-gradient(90deg, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
     .card p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
 
     .dropzone {
-      border: 1.5px dashed rgba(52, 211, 153, 0.5);
+      border: 1.5px dashed rgba(168, 85, 247, 0.65);
       border-radius: 14px;
       padding: 18px;
       text-align: center;
       cursor: pointer;
       margin-bottom: 12px;
       transition: 0.2s ease;
+      color: #e9d5ff;
+      font-weight: 600;
     }
-    .dropzone:hover { background: rgba(16, 185, 129, 0.08); }
+    .dropzone:hover { background: rgba(168, 85, 247, 0.12); }
     input[type="file"] { display: none; }
 
     input[type="text"] {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(2, 12, 10, 0.7);
-      color: var(--text);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      background: rgba(2, 12, 10, 0.78);
+      color: #f0fdf4;
       margin-bottom: 12px;
       font-size: 0.95rem;
     }
+    input[type="text"]::placeholder { color: #94a3b8; }
 
     button {
       width: 100%;
       padding: 12px 16px;
       border: 0;
       border-radius: 12px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.98rem;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    button:active { transform: scale(0.99); }
+    button:active { transform: scale(0.98); }
 
-    .btn-send { background: var(--accent); color: #052e22; }
-    .btn-join { background: var(--blue); color: #062133; }
+    .btn-send {
+      background: linear-gradient(90deg, var(--accent), #06b6d4);
+      color: #032219;
+    }
+    .btn-join {
+      background: linear-gradient(90deg, var(--purple-2), var(--pink));
+      color: #ffffff;
+    }
 
     .progress-wrap {
       margin-top: 12px;
@@ -120,7 +186,7 @@
     .progress-bar {
       width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--blue));
+      background: linear-gradient(90deg, var(--purple-2), var(--pink), var(--accent));
       transition: width 0.25s ease;
     }
 
@@ -131,47 +197,99 @@
       text-align: center;
     }
     .stat-box {
-      background: rgba(2, 12, 10, 0.55);
-      border: 1px solid var(--border);
+      background: rgba(2, 12, 10, 0.6);
+      border: 1px solid rgba(168, 85, 247, 0.28);
       border-radius: 14px;
       padding: 14px;
     }
-    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
-    .stat-lbl { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--amber); }
+    .stat-box:nth-child(2) .stat-val { color: #38bdf8; }
+    .stat-box:nth-child(3) .stat-val { color: #f472b6; }
+    .stat-lbl { color: #d8b4fe; font-size: 0.85rem; margin-top: 4px; font-weight: 600; }
 
     .room-list { margin-top: 14px; display: grid; gap: 10px; }
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 14px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       gap: 10px;
+      color: #fef08a;
+      font-weight: 600;
     }
+    .item-actions { display: flex; gap: 8px; }
     .item-row a, .item-row button {
-      width: auto; padding: 7px 12px; font-size: 0.85rem;
+      width: auto; padding: 7px 12px; font-size: 0.84rem;
       border-radius: 9px; text-decoration: none;
-      background: rgba(16, 185, 129, 0.18); color: var(--text);
+      background: rgba(168, 85, 247, 0.28); color: #fff;
+      font-weight: 700;
     }
 
+    /* مشغل الأغاني مع الأيقونة الدائرية المتحركة */
     .player {
       position: sticky;
       bottom: 0;
-      background: rgba(6, 18, 16, 0.94);
-      border-top: 1px solid var(--border);
-      padding: 14px 24px;
+      background: rgba(15, 10, 28, 0.94);
+      border-top: 1px solid rgba(168, 85, 247, 0.45);
+      padding: 12px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
+      backdrop-filter: blur(12px);
     }
+    .vinyl-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid #f0abfc;
+      background: radial-gradient(circle at center, #0f172a 18%, #6d28d9 48%, #ec4899 100%);
+      color: #fff;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.55);
+      transition: transform 0.2s ease;
+    }
+    .vinyl-btn:hover { transform: scale(1.06); }
+    .vinyl-btn.playing {
+      animation: spin 3s linear infinite;
+      box-shadow: 0 0 26px rgba(236, 72, 153, 0.75);
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .track-meta { min-width: 180px; }
+    .track-meta strong {
+      display: block;
+      color: #f5d0fe;
+      font-size: 0.95rem;
+    }
+    .track-meta small { color: #6ee7b7; font-size: 0.8rem; }
     .player audio { flex: 1; min-width: 240px; }
+
     .status-pill {
       padding: 6px 12px; border-radius: 999px;
       font-size: 0.82rem; font-weight: 700;
       background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
     }
   </style>
 </head>
 <body>
+  <!-- شريط متحرك بنفسجي لعرض المحتوى الجديد -->
+  <div class="ticker-wrap" aria-label="أحدث المحتوى">
+    <div class="ticker-move" id="newsTicker">
+      <span class="ticker-item">مرحباً بك في Tam34 Cloud — نقل الأغاني والملفات بالكود عبر الإنترنت</span>
+      <span class="ticker-item">جديد: شريط المحتوى المتحرك ومشغل الأسطوانة الدوارة</span>
+      <span class="ticker-item">ارفع ملفاتك الآن وشارك كود الغرفة مع أي جهاز</span>
+    </div>
+  </div>
+
   <header>
     <div class="brand">
       <div class="logo">34</div>
@@ -187,10 +305,10 @@
     <section class="grid-2">
       <div class="card">
         <h2>إرسال عبر الإنترنت</h2>
-        <p>اختر أغنية أو ملفاً وحدد كود غرفة لمشاركته فوراً.</p>
+        <p>اختر أغنية أو ملفاً (بحد أقصى 50MB) وحدد كود غرفة لمشاركته فوراً.</p>
 
         <label class="dropzone" for="fileInput">
-          <div id="fileLabel">اضغط هنا لاختيار ملف أو أغنية (MP3, ZIP, PDF...)</div>
+          <div id="fileLabel">اضغط هنا لاختيار ملف أو أغنية (MP3, WAV, ZIP, PDF...)</div>
         </label>
         <input id="fileInput" type="file" />
 
@@ -198,10 +316,10 @@
         <button class="btn-send" id="sendBtn" type="button">رفع وإرسال الملف</button>
 
         <div class="progress-wrap"><div class="progress-bar" id="uploadBar"></div></div>
-        <small id="sendStatus" style="display:block;margin-top:8px;color:var(--muted);"></small>
+        <small id="sendStatus" style="display:block;margin-top:8px;color:#fde68a;font-weight:600;"></small>
       </div>
 
-      <div class="card">
+      <div class="card receive-card">
         <h2>استقبال الغرفة</h2>
         <p>أدخل نفس الكود لعرض الملفات والأغاني المتاحة للتحميل أو التشغيل.</p>
 
@@ -229,12 +347,32 @@
   </main>
 
   <footer class="player">
-    <strong id="nowPlaying">اختر أغنية للتشغيل 🎵</strong>
+    <button class="vinyl-btn" id="vinylToggle" type="button" title="تشغيل / إيقاف مؤقت">▶</button>
+    <div class="track-meta">
+      <strong id="nowPlaying">اختر أغنية للتشغيل</strong>
+      <small id="playerState">متوقف</small>
+    </div>
     <audio id="audioPlayer" controls></audio>
   </footer>
 
   <script>
-    // مخزن مؤقت محلي للتجربة الفورية قبل ربط Supabase/Firebase
+    // ==============================
+    // إعدادات Supabase (ضع بيانات مشروعك هنا لتفعيل النقل بين الأجهزة)
+    // ==============================
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_BUCKET = "tam34-files"; // اسم الـ Bucket في Supabase Storage
+    const MAX_FILE_SIZE_MB = 50;           // الحد الأقصى لحجم الملف بالميجابايت
+    const LINK_EXPIRY_HOURS = 24;          // مدة صلاحية الرابط المؤقت بالساعات
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
+      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+
+    const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    // مخزن احتياطي محلي عند عدم وضع مفاتيح Supabase بعد
     const localRooms = JSON.parse(localStorage.getItem("tam34_rooms") || "{}");
 
     const fileInput = document.getElementById("fileInput");
@@ -248,24 +386,65 @@
     const roomFiles = document.getElementById("roomFiles");
     const audioPlayer = document.getElementById("audioPlayer");
     const nowPlaying = document.getElementById("nowPlaying");
+    const playerState = document.getElementById("playerState");
+    const vinylToggle = document.getElementById("vinylToggle");
     const netStatus = document.getElementById("netStatus");
+    const newsTicker = document.getElementById("newsTicker");
 
     function updateNet() {
-      netStatus.textContent = navigator.onLine ? "متصل بالإنترنت" : "غير متصل";
+      const mode = isSupabaseConfigured ? "سحابي متصل" : "وضع محلي تجريبي";
+      netStatus.textContent = navigator.onLine ? mode : "غير متصل بالإنترنت";
     }
     window.addEventListener("online", updateNet);
     window.addEventListener("offline", updateNet);
     updateNet();
 
-    fileInput.addEventListener("change", () => {
-      const f = fileInput.files[0];
-      fileLabel.textContent = f ? `الملف المختار: ${f.name} (${(f.size / 1048576).toFixed(2)} MB)` : "اضغط هنا لاختيار ملف أو أغنية";
+    // تحريك أيقونة المشغل الدائرية مع حالة الصوت
+    audioPlayer.addEventListener("play", () => {
+      vinylToggle.classList.add("playing");
+      vinylToggle.textContent = "⏸";
+      playerState.textContent = "قيد التشغيل الآن...";
+    });
+    audioPlayer.addEventListener("pause", () => {
+      vinylToggle.classList.remove("playing");
+      vinylToggle.textContent = "▶";
+      playerState.textContent = "متوقف مؤقتاً";
+    });
+    audioPlayer.addEventListener("ended", () => {
+      vinylToggle.classList.remove("playing");
+      vinylToggle.textContent = "▶";
+      playerState.textContent = "انتهت الأغنية";
+    });
+    vinylToggle.addEventListener("click", () => {
+      if (!audioPlayer.src) return;
+      if (audioPlayer.paused) audioPlayer.play();
+      else audioPlayer.pause();
     });
 
-    function renderRoom(code) {
-      const clean = code.trim();
-      const items = localRooms[clean] || [];
-      document.getElementById("statRoom").textContent = clean || "-";
+    function pushTickerUpdate(msg) {
+      const span = document.createElement("span");
+      span.className = "ticker-item";
+      span.textContent = msg;
+      newsTicker.prepend(span);
+    }
+
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files[0];
+      if (!f) {
+        fileLabel.textContent = "اضغط هنا لاختيار ملف أو أغنية";
+        return;
+      }
+      const sizeMB = f.size / 1048576;
+      if (sizeMB > MAX_FILE_SIZE_MB) {
+        fileLabel.textContent = `الملف أكبر من الحد المسموح (${MAX_FILE_SIZE_MB}MB)`;
+        fileInput.value = "";
+        return;
+      }
+      fileLabel.textContent = `الملف المختار: ${f.name} (${sizeMB.toFixed(2)} MB)`;
+    });
+
+    function renderItems(code, items) {
+      document.getElementById("statRoom").textContent = code || "-";
       document.getElementById("statFiles").textContent = items.length;
       document.getElementById("statAudio").textContent = items.filter(i => i.isAudio).length;
 
@@ -276,7 +455,13 @@
       items.forEach((item) => {
         const row = document.createElement("div");
         row.className = "item-row";
-        row.innerHTML = `<span>${item.name}</span>`;
+
+        const title = document.createElement("span");
+        title.textContent = item.name;
+        row.appendChild(title);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
 
         if (item.isAudio) {
           const playBtn = document.createElement("button");
@@ -284,21 +469,50 @@
           playBtn.onclick = () => {
             audioPlayer.src = item.url;
             audioPlayer.play();
-            nowPlaying.textContent = `يعمل الآن: ${item.name}`;
+            nowPlaying.textContent = item.name;
           };
-          row.appendChild(playBtn);
+          actions.appendChild(playBtn);
         }
 
         const dl = document.createElement("a");
         dl.href = item.url;
         dl.download = item.name;
+        dl.target = "_blank";
         dl.textContent = "تحميل";
-        row.appendChild(dl);
+        actions.appendChild(dl);
+
+        row.appendChild(actions);
         roomFiles.appendChild(row);
       });
     }
 
-    sendBtn.addEventListener("click", () => {
+    async function loadRoom(code) {
+      const clean = code.trim();
+      if (!clean) return;
+
+      if (sb) {
+        const { data, error } = await sb
+          .from("room_files")
+          .select("*")
+          .eq("room_code", clean)
+          .gt("expires_at", new Date().toISOString())
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          sendStatus.textContent = "خطأ في جلب ملفات الغرفة من Supabase.";
+          return;
+        }
+        renderItems(clean, (data || []).map(r => ({
+          name: r.file_name,
+          url: r.file_url,
+          isAudio: Boolean(r.is_audio)
+        })));
+      } else {
+        renderItems(clean, localRooms[clean] || []);
+      }
+    }
+
+    sendBtn.addEventListener("click", async () => {
       const file = fileInput.files[0];
       const code = sendRoom.value.trim();
       if (!file || !code) {
@@ -306,25 +520,47 @@
         return;
       }
 
-      // في الإنتاج: استبدل هذا الجزء برفع الملف إلى Supabase Storage وحفظ الرابط في قاعدة البيانات
-      const url = URL.createObjectURL(file);
-      localRooms[code] = localRooms[code] || [];
-      localRooms[code].unshift({
-        name: file.name,
-        url,
-        isAudio: file.type.startsWith("audio/")
-      });
+      uploadBar.style.width = "25%";
 
-      uploadBar.style.width = "100%";
-      sendStatus.textContent = `تمت إضافة "${file.name}" إلى الغرفة ${code} (وضع تجريبي محلي — اربط السحابة للمشاركة بين الأجهزة).`;
+      if (sb) {
+        const path = `${code}/${Date.now()}_${file.name}`;
+        const { error: upErr } = await sb.storage.from(SUPABASE_BUCKET).upload(path, file);
+        if (upErr) {
+          sendStatus.textContent = `فشل الرفع: ${upErr.message}`;
+          uploadBar.style.width = "0%";
+          return;
+        }
+
+        uploadBar.style.width = "70%";
+        const { data: signed } = await sb.storage
+          .from(SUPABASE_BUCKET)
+          .createSignedUrl(path, LINK_EXPIRY_HOURS * 3600);
+
+        const expiresAt = new Date(Date.now() + LINK_EXPIRY_HOURS * 3600 * 1000).toISOString();
+        await sb.from("room_files").insert({
+          room_code: code,
+          file_name: file.name,
+          file_url: signed?.signedUrl || "",
+          is_audio: file.type.startsWith("audio/"),
+          expires_at: expiresAt
+        });
+
+        uploadBar.style.width = "100%";
+        sendStatus.textContent = `تم رفع "${file.name}" إلى الغرفة ${code} (صالح لمدة ${LINK_EXPIRY_HOURS} ساعة).`;
+      } else {
+        const url = URL.createObjectURL(file);
+        localRooms[code] = localRooms[code] || [];
+        localRooms[code].unshift({ name: file.name, url, isAudio: file.type.startsWith("audio/") });
+        uploadBar.style.width = "100%";
+        sendStatus.textContent = `تمت إضافة "${file.name}" إلى الغرفة ${code} (وضع تجريبي محلي).`;
+      }
+
+      pushTickerUpdate(`جديد في الغرفة ${code}: ${file.name}`);
       joinRoom.value = code;
-      renderRoom(code);
+      await loadRoom(code);
     });
 
-    joinBtn.addEventListener("click", () => {
-      if (!joinRoom.value.trim()) return;
-      renderRoom(joinRoom.value);
-    });
+    joinBtn.addEventListener("click", () => loadRoom(joinRoom.value));
   </script>
 </body>
 </html>
