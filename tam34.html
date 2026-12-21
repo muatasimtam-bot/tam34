@@ -56,8 +56,8 @@ input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155
 <main>
 <!-- الرئيسية -->
 <div id="page-home">
-<div class="card"><h2>🚀 إرسال بالواي فاي</h2><p>أرسل أغانيك لأي جهاز قريب بدون نت، بسرعة عالية.</p><input type="file" id="fileInput" accept="audio/*" multiple><button class="btn" onclick="addFiles()">📤 إرسال الأغاني</button></div>
-<div class="card"><h2>📡 استقبال</h2><p>افتح التطبيق في الجهاز الثاني واكتب الكود.</p><input placeholder="اكتب كود الغرفة مثلا: 1234"><button class="btn blue">🔍 دخول الغرفة</button></div>
+<div class="card"><h2>📤 إرسال عبر الإنترنت</h2><p>اختر ملف وأرسله لأي جهاز بالكود</p><input type="file" id="netFile"><input placeholder="كود الغرفة مثلا: 1234" id="netCodeSend"><button onclick="netSend()" style="background:#22c55e;color:white;padding:10px;width:100%">إرسال الملف</button><p id="netSendStatus"></p></div>
+<div class="card"><h2>📥 استقبال</h2><p>اكتب نفس الكود عشان تستقبل</p><input placeholder="اكتب كود الغرفة مثلا: 1234" id="netCodeRecv"><button onclick="netReceive()" style="background:#2563eb;color:white;padding:10px;width:100%">دخول الغرفة</button><p id="netRecvStatus"></p></div>
 <div class="stat"><div><b id="totalSongs">0</b>أغنية</div><div><b id="totalDown">0</b>تحميل</div><div><b>WiFi</b>متصل</div></div>
 </div>
 
@@ -161,6 +161,44 @@ let s=songs[i].name;
 if(favs.includes(s)){favs=favs.filter(x=>x!==s);alert('اتشالت من المفضلة 💔');}
 else{favs.push(s);alert('اتضافت للمفضلة ❤️');}
 localStorage.setItem('favs',JSON.stringify(favs));
+}
+</script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+let netPeer=null, netFileData=null, netFileName="";
+function netSend(){
+  let f=document.getElementById('netFile').files[0];
+  let code=document.getElementById('netCodeSend').value.trim()||'1234';
+  if(!f){ alert('اختر ملف أولا'); return; }
+  document.getElementById('netSendStatus').innerText='جاري التجهيز... خلي الصفحة فاتحة';
+  let r=new FileReader();
+  r.onload=function(e){
+    netFileData=e.target.result; netFileName=f.name;
+    if(netPeer) netPeer.destroy();
+    netPeer=new Peer('tam-'+code+'-sender');
+    netPeer.on('open',function(){ document.getElementById('netSendStatus').innerText='جاهز! افتح الجهاز الثاني واكتب نفس الكود '+code+' ودوس دخول الغرفة'; });
+    netPeer.on('connection',function(c){
+      c.on('open',function(){ c.send({name:netFileName, data:netFileData}); document.getElementById('netSendStatus').innerText='تم الإرسال ✅'; });
+    });
+  };
+  r.readAsArrayBuffer(f);
+}
+function netReceive(){
+  let code=document.getElementById('netCodeRecv').value.trim()||'1234';
+  document.getElementById('netRecvStatus').innerText='جاري الاتصال...';
+  if(netPeer) netPeer.destroy();
+  netPeer=new Peer('tam-'+code+'-recv-'+Math.floor(Math.random()*10000));
+  netPeer.on('open',function(){
+    let c=netPeer.connect('tam-'+code+'-sender');
+    c.on('open',function(){ document.getElementById('netRecvStatus').innerText='متصل... في انتظار الملف'; });
+    c.on('data',function(d){
+      let blob=new Blob([d.data]);
+      let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=d.name; a.innerText='اضغط هنا لتحميل '+d.name;
+      document.getElementById('netRecvStatus').innerHTML='وصل الملف ✅<br>';
+      document.getElementById('netRecvStatus').appendChild(a);
+      a.click();
+    });
+  });
 }
 </script>
 </body>
