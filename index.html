@@ -3,564 +3,816 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tam34 — نقل الأغاني والملفات عبر الإنترنت</title>
-  <!-- مكتبة Supabase الرسمية -->
+  <title>Tam34 | لوحة الإدارة والمكتبة العامة</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #071311;
-      --panel: rgba(13, 35, 31, 0.88);
-      --border: rgba(52, 211, 153, 0.28);
-      --accent: #10b981;
-      --blue: #0ea5e9;
-      --purple-1: #6d28d9;
-      --purple-2: #a855f7;
-      --pink: #ec4899;
-      --amber: #fbbf24;
-      --text: #ecfdf5;
-      --muted: #cbd5e1;
+      --bg-0: #090b12;
+      --bg-1: #111522;
+      --bg-2: #171c2d;
+      --bg-3: #1e2438;
+      --line: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --txt: #f3f6fc;
+      --muted: #9aa5b8;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --violet: #7c3aed;
+      --teal: #14b8a6;
+      --rose: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(circle at top right, #1d1140, var(--bg) 55%);
-      color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      color: var(--txt);
+      background:
+        radial-gradient(900px 420px at 85% -5%, rgba(124, 58, 237, 0.16), transparent 60%),
+        radial-gradient(760px 380px at 12% 0%, rgba(16, 185, 129, 0.12), transparent 55%),
+        var(--bg-0);
+      padding-bottom: 108px;
     }
 
-    /* الشريط البنفسجي المتحرك في الأعلى */
-    .ticker-wrap {
-      width: 100%;
-      overflow: hidden;
-      background: linear-gradient(90deg, var(--purple-1), var(--purple-2), var(--pink), var(--purple-1));
-      background-size: 200% 100%;
-      animation: gradMove 8s linear infinite;
-      color: #ffffff;
-      padding: 9px 0;
-      font-weight: 700;
-      font-size: 0.92rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-      white-space: nowrap;
-    }
-    .ticker-wrap:hover .ticker-move { animation-play-state: paused; }
-    .ticker-move {
-      display: inline-block;
-      padding-left: 100%;
-      animation: marquee 22s linear infinite;
-    }
-    .ticker-item {
-      margin-left: 48px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    @keyframes marquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(100%); }
-    }
-    @keyframes gradMove {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(7, 19, 17, 0.78);
-      backdrop-filter: blur(10px);
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 44px; height: 44px; border-radius: 13px;
-      background: linear-gradient(135deg, var(--purple-2), var(--accent));
-      display: grid; place-items: center; font-weight: 900; color: #fff;
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
-    }
-    .brand h1 {
-      margin: 0; font-size: 1.2rem;
-      background: linear-gradient(90deg, #a7f3d0, #c4b5fd, #f9a8d4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .brand small { color: #d8b4fe; font-weight: 600; }
-
-    .container {
-      width: min(1060px, 92%);
-      margin: 26px auto;
-      display: grid;
-      gap: 20px;
-      flex: 1;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-    }
-
-    .card h2 {
-      margin: 0 0 8px; font-size: 1.15rem;
-      background: linear-gradient(90deg, #34d399, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .card.receive-card h2 {
-      background: linear-gradient(90deg, #c084fc, #f472b6);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .card p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
-
-    .dropzone {
-      border: 1.5px dashed rgba(168, 85, 247, 0.65);
-      border-radius: 14px;
-      padding: 18px;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 12px;
-      transition: 0.2s ease;
-      color: #e9d5ff;
-      font-weight: 600;
-    }
-    .dropzone:hover { background: rgba(168, 85, 247, 0.12); }
-    input[type="file"] { display: none; }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      background: rgba(2, 12, 10, 0.78);
-      color: #f0fdf4;
-      margin-bottom: 12px;
-      font-size: 0.95rem;
-    }
-    input[type="text"]::placeholder { color: #94a3b8; }
-
-    button {
-      width: 100%;
-      padding: 12px 16px;
-      border: 0;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.98rem;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.2s ease;
-    }
-    button:active { transform: scale(0.98); }
-
-    .btn-send {
-      background: linear-gradient(90deg, var(--accent), #06b6d4);
-      color: #032219;
-    }
-    .btn-join {
-      background: linear-gradient(90deg, var(--purple-2), var(--pink));
-      color: #ffffff;
-    }
-
-    .progress-wrap {
-      margin-top: 12px;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-    .progress-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--purple-2), var(--pink), var(--accent));
-      transition: width 0.25s ease;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      text-align: center;
-    }
-    .stat-box {
-      background: rgba(2, 12, 10, 0.6);
-      border: 1px solid rgba(168, 85, 247, 0.28);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--amber); }
-    .stat-box:nth-child(2) .stat-val { color: #38bdf8; }
-    .stat-box:nth-child(3) .stat-val { color: #f472b6; }
-    .stat-lbl { color: #d8b4fe; font-size: 0.85rem; margin-top: 4px; font-weight: 600; }
-
-    .room-list { margin-top: 14px; display: grid; gap: 10px; }
-    .item-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      gap: 10px;
-      color: #fef08a;
-      font-weight: 600;
-    }
-    .item-actions { display: flex; gap: 8px; }
-    .item-row a, .item-row button {
-      width: auto; padding: 7px 12px; font-size: 0.84rem;
-      border-radius: 9px; text-decoration: none;
-      background: rgba(168, 85, 247, 0.28); color: #fff;
-      font-weight: 700;
-    }
-
-    /* مشغل الأغاني مع الأيقونة الدائرية المتحركة */
-    .player {
-      position: sticky;
-      bottom: 0;
-      background: rgba(15, 10, 28, 0.94);
-      border-top: 1px solid rgba(168, 85, 247, 0.45);
+    /* الشريط العلوي */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(17, 21, 34, 0.88);
+      border-bottom: 1px solid var(--line);
       padding: 12px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 16px;
-      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
-    .vinyl-btn {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: 2px solid #f0abfc;
-      background: radial-gradient(circle at center, #0f172a 18%, #6d28d9 48%, #ec4899 100%);
-      color: #fff;
-      font-size: 1.25rem;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.55);
-      transition: transform 0.2s ease;
+    .brand-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-logo { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 800; letter-spacing: 0.4px; }
+    .cloud-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
     }
-    .vinyl-btn:hover { transform: scale(1.06); }
-    .vinyl-btn.playing {
-      animation: spin 3s linear infinite;
-      box-shadow: 0 0 26px rgba(236, 72, 153, 0.75);
+    .cloud-pill.offline { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar-title { font-size: 0.92rem; color: var(--muted); font-weight: 600; }
+    .admin-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: var(--bg-2); border: 1px solid var(--line-strong); color: var(--txt); cursor: pointer;
     }
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .admin-chip.authed { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+
+    /* التخطيط الرئيسي */
+    .shell {
+      max-width: 1320px; margin: 22px auto; padding: 0 20px;
+      display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start;
+    }
+    .shell.visitor-only { grid-template-columns: 1fr; }
+    @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(23, 28, 45, 0.95), rgba(17, 21, 34, 0.96));
+      border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+    }
+    .panel-head h2 { font-size: 1.05rem; font-weight: 800; }
+    .badge-public {
+      font-size: 0.75rem; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.13); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);
     }
 
-    .track-meta { min-width: 180px; }
-    .track-meta strong {
-      display: block;
-      color: #f5d0fe;
-      font-size: 0.95rem;
+    /* منطقة الرفع */
+    .dropzone {
+      border: 1.5px dashed rgba(148, 163, 184, 0.32);
+      background: rgba(10, 13, 22, 0.55);
+      border-radius: var(--radius-md); padding: 24px 16px; text-align: center; cursor: pointer;
+      transition: 0.2s ease; margin-bottom: 14px;
     }
-    .track-meta small { color: #6ee7b7; font-size: 0.8rem; }
-    .player audio { flex: 1; min-width: 240px; }
+    .dropzone:hover, .dropzone.drag { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+    .dropzone .up-ico { font-size: 1.7rem; line-height: 1; margin-bottom: 8px; }
+    .dropzone strong { display: block; font-size: 0.93rem; margin-bottom: 4px; }
+    .dropzone span { font-size: 0.78rem; color: var(--muted); }
 
-    .status-pill {
-      padding: 6px 12px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 700;
-      background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.35);
+    .type-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .type-btn {
+      padding: 9px 6px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+      background: var(--bg-3); color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      transition: 0.18s;
     }
+    .type-btn.active[data-type="pdf"] { color: #fca5a5; border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.16); }
+    .type-btn.active[data-type="podcast"] { color: #5eead4; border-color: rgba(20, 184, 166, 0.55); background: rgba(20, 184, 166, 0.16); }
+    .type-btn.active[data-type="audio"] { color: #c4b5fd; border-color: rgba(124, 58, 237, 0.55); background: rgba(124, 58, 237, 0.18); }
+
+    .field { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg-0); color: var(--txt); font-size: 0.86rem; margin-bottom: 12px; }
+    .field:focus { outline: none; border-color: var(--emerald); }
+
+    .file-preview {
+      display: none; background: var(--bg-3); border: 1px solid var(--line); border-radius: var(--radius-md);
+      padding: 12px; margin-bottom: 14px;
+    }
+    .file-preview.show { display: block; }
+    .preview-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .preview-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tag-box {
+      width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center;
+      font-size: 0.72rem; font-weight: 800; flex-shrink: 0;
+    }
+    .tag-pdf { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .tag-podcast { background: rgba(20, 184, 166, 0.22); color: #5eead4; }
+    .tag-audio { background: rgba(124, 58, 237, 0.24); color: #c4b5fd; }
+    .preview-name { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview-size { font-size: 0.74rem; color: var(--muted); }
+    .remove-file { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 2px 6px; }
+    .remove-file:hover { color: #fca5a5; }
+
+    .progress-wrap { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 10px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--emerald)); transition: width 0.25s ease; }
+    .preview-status { margin-top: 7px; font-size: 0.75rem; color: #34d399; font-weight: 600; }
+    .key-note { margin-top: 5px; font-size: 0.7rem; color: var(--muted); direction: ltr; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .publish-btn {
+      width: 100%; padding: 12px 16px; border-radius: var(--radius-md); border: none;
+      background: linear-gradient(135deg, #10b981, #059669); color: #032218;
+      font-size: 0.95rem; font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px var(--emerald-glow);
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .publish-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .publish-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .publish-sub { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+
+    /* التصفية والبحث */
+    .library-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-tab {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--bg-3); color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-tab.active { background: var(--txt); color: var(--bg-0); border-color: var(--txt); }
+    .search-input {
+      min-width: 210px; padding: 8px 13px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--bg-0); color: var(--txt); font-size: 0.83rem;
+    }
+
+    /* قائمة العناصر */
+    .items-list { display: flex; flex-direction: column; gap: 11px; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 13px 15px; border-radius: var(--radius-md);
+      background: rgba(30, 36, 56, 0.72); border: 1px solid var(--line);
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .item-row:hover { border-color: var(--line-strong); background: rgba(36, 44, 68, 0.9); }
+    .item-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 230px; }
+    .item-badge {
+      width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+      font-weight: 800; font-size: 0.78rem; flex-shrink: 0;
+    }
+    .item-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 3px; }
+    .item-sub { font-size: 0.77rem; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-type { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .pill-pdf { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .pill-podcast { background: rgba(20, 184, 166, 0.16); color: #5eead4; }
+    .pill-audio { background: rgba(124, 58, 237, 0.18); color: #c4b5fd; }
+
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+      background: var(--bg-2); color: var(--txt); font-size: 0.8rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; transition: 0.15s;
+    }
+    .act-btn:hover { border-color: var(--txt); }
+    .act-btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
+    .act-btn.view { background: rgba(20, 184, 166, 0.16); border-color: rgba(20, 184, 166, 0.45); color: #5eead4; }
+    .act-btn.danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+
+    /* المشغل السفلي */
+    .dock-player {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      backdrop-filter: blur(16px);
+      background: rgba(13, 16, 27, 0.94);
+      border-top: 1px solid var(--line-strong);
+      padding: 12px 24px;
+      display: grid; grid-template-columns: 280px 1fr 190px; align-items: center; gap: 16px;
+    }
+    @media (max-width: 900px) { .dock-player { grid-template-columns: 1fr; gap: 10px; padding: 12px 16px; } }
+    .now-playing { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .now-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-meta { font-size: 0.74rem; color: var(--muted); }
+
+    .transport { display: flex; flex-direction: column; gap: 6px; }
+    .transport-btns { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .ctrl-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--bg-2); color: var(--txt); cursor: pointer; font-size: 0.85rem;
+    }
+    .ctrl-btn.play { width: 40px; height: 40px; background: var(--txt); color: var(--bg-0); font-weight: 900; border: none; }
+    .scrubber { display: flex; align-items: center; gap: 10px; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .wave-bar { flex: 1; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; cursor: pointer; position: relative; }
+    .wave-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--violet), var(--emerald)); }
+
+    .dock-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .vol-range { width: 90px; accent-color: var(--emerald); }
+
+    /* نوافذ الدخول واستعراض PDF */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 18px;
+      background: rgba(3, 5, 10, 0.78); backdrop-filter: blur(6px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      width: 100%; max-width: 430px; background: var(--bg-1); border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg); padding: 22px;
+    }
+    .modal-card.pdf-modal { max-width: 920px; height: 82vh; display: flex; flex-direction: column; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .pdf-frame { flex: 1; width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; }
+
+    .toast {
+      position: fixed; top: 74px; left: 24px; z-index: 70;
+      padding: 11px 16px; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 700;
+      background: var(--bg-2); border: 1px solid var(--emerald); color: #6ee7b7;
+      display: none; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
-  <!-- شريط متحرك بنفسجي لعرض المحتوى الجديد -->
-  <div class="ticker-wrap" aria-label="أحدث المحتوى">
-    <div class="ticker-move" id="newsTicker">
-      <span class="ticker-item">مرحباً بك في Tam34 Cloud — نقل الأغاني والملفات بالكود عبر الإنترنت</span>
-      <span class="ticker-item">جديد: شريط المحتوى المتحرك ومشغل الأسطوانة الدوارة</span>
-      <span class="ticker-item">ارفع ملفاتك الآن وشارك كود الغرفة مع أي جهاز</span>
-    </div>
-  </div>
 
-  <header>
-    <div class="brand">
-      <div class="logo">34</div>
-      <div>
-        <h1>Tam34 Cloud</h1>
-        <small>نقل الأغاني والملفات عبر الإنترنت بالكود</small>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-logo">
+        <span>☁️</span>
+        <span>Tam34</span>
+      </div>
+      <div id="cloudStatus" class="cloud-pill offline">
+        <span class="dot"></span>
+        <span id="cloudStatusText">وضع محلي (أضف مفاتيح Supabase)</span>
       </div>
     </div>
-    <span class="status-pill" id="netStatus">متصل بالإنترنت</span>
+
+    <div class="topbar-right">
+      <span class="topbar-title">لوحة الإدارة والمكتبة العامة</span>
+      <button id="adminAuthBtn" class="admin-chip" onclick="handleAuthClick()">
+        <span>👤</span>
+        <span id="adminAuthLabel">حساب الإدارة: تسجيل دخول</span>
+      </button>
+    </div>
   </header>
 
-  <main class="container">
-    <section class="grid-2">
-      <div class="card">
-        <h2>إرسال عبر الإنترنت</h2>
-        <p>اختر أغنية أو ملفاً (بحد أقصى 50MB) وحدد كود غرفة لمشاركته فوراً.</p>
+  <div id="toast" class="toast"></div>
 
-        <label class="dropzone" for="fileInput">
-          <div id="fileLabel">اضغط هنا لاختيار ملف أو أغنية (MP3, WAV, ZIP, PDF...)</div>
-        </label>
-        <input id="fileInput" type="file" />
-
-        <input id="sendRoom" type="text" placeholder="كود الغرفة (مثال: 1234)" />
-        <button class="btn-send" id="sendBtn" type="button">رفع وإرسال الملف</button>
-
-        <div class="progress-wrap"><div class="progress-bar" id="uploadBar"></div></div>
-        <small id="sendStatus" style="display:block;margin-top:8px;color:#fde68a;font-weight:600;"></small>
+  <main id="mainShell" class="shell">
+    <!-- لوحة الإدارة -->
+    <aside id="adminPanel" class="panel">
+      <div class="panel-head">
+        <h2>لوحة الإدارة: رفع ونشر</h2>
+        <span id="adminRoleTag" style="font-size:0.74rem; color:var(--muted);">محلي / تجريبي</span>
       </div>
 
-      <div class="card receive-card">
-        <h2>استقبال الغرفة</h2>
-        <p>أدخل نفس الكود لعرض الملفات والأغاني المتاحة للتحميل أو التشغيل.</p>
+      <input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.ogg,.pdf,application/pdf,audio/*" hidden />
+      <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+        <div class="up-ico">⬆️</div>
+        <strong>اختر ملفاً صوتياً، بودكاست، أو كتاب PDF</strong>
+        <span>بحد أقصى 50MB • بدون كود غرف</span>
+      </div>
 
-        <input id="joinRoom" type="text" placeholder="اكتب كود الغرفة (مثال: 1234)" />
-        <button class="btn-join" id="joinBtn" type="button">دخول الغرفة</button>
+      <div class="type-tabs">
+        <button class="type-btn" data-type="pdf" onclick="pickCategory('pdf')">📄 كتب PDF</button>
+        <button class="type-btn" data-type="podcast" onclick="pickCategory('podcast')">🎙️ بودكاست</button>
+        <button class="type-btn active" data-type="audio" onclick="pickCategory('audio')">🎵 أغاني / صوت</button>
+      </div>
 
-        <div class="room-list" id="roomFiles"></div>
-      </div>
-    </section>
+      <input id="titleInput" class="field" type="text" placeholder="الاسم المعروض للزوار (يدعم العربية)..." />
 
-    <section class="card stats">
-      <div class="stat-box">
-        <div class="stat-val" id="statRoom">-</div>
-        <div class="stat-lbl">الغرفة النشطة</div>
+      <div id="filePreview" class="file-preview">
+        <div class="preview-top">
+          <div class="preview-meta">
+            <div id="previewTag" class="tag-box tag-audio">MP3</div>
+            <div style="min-width:0;">
+              <div id="previewName" class="preview-name"></div>
+              <div id="previewSize" class="preview-size"></div>
+            </div>
+          </div>
+          <button class="remove-file" title="إزالة" onclick="clearSelectedFile()">✕</button>
+        </div>
+        <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+        <div id="previewStatus" class="preview-status">جاهز للرفع والتحديث العام</div>
+        <div id="keyPreview" class="key-note"></div>
       </div>
-      <div class="stat-box">
-        <div class="stat-val" id="statFiles">0</div>
-        <div class="stat-lbl">ملفات الغرفة</div>
+
+      <button id="publishBtn" class="publish-btn" onclick="publishFile()">رفع ونشر للمكتبة العامة</button>
+      <p class="publish-sub">سيتم النشر فوراً لجميع الأجهزة بدون كود</p>
+    </aside>
+
+    <!-- المكتبة العامة -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>المكتبة العامة - تصفح وتحميل مباشر</h2>
+        <span class="badge-public">متاحة لجميع الأجهزة والزوار مباشرة</span>
       </div>
-      <div class="stat-box">
-        <div class="stat-val" id="statAudio">0</div>
-        <div class="stat-lbl">أغاني قابلة للتشغيل</div>
+
+      <div class="library-toolbar">
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">الكل</button>
+          <button class="filter-tab" data-filter="audio" onclick="setFilter('audio')">🎵 أغاني وصوتيات</button>
+          <button class="filter-tab" data-filter="podcast" onclick="setFilter('podcast')">🎙️ بودكاست</button>
+          <button class="filter-tab" data-filter="pdf" onclick="setFilter('pdf')">📄 كتب PDF</button>
+        </div>
+        <input id="searchInput" class="search-input" type="search" placeholder="ابحث في الكتب أو الصوتيات..." oninput="renderLibrary()" />
       </div>
+
+      <div id="itemsList" class="items-list"></div>
     </section>
   </main>
 
-  <footer class="player">
-    <button class="vinyl-btn" id="vinylToggle" type="button" title="تشغيل / إيقاف مؤقت">▶</button>
-    <div class="track-meta">
-      <strong id="nowPlaying">اختر أغنية للتشغيل</strong>
-      <small id="playerState">متوقف</small>
+  <!-- المشغل السفلي -->
+  <footer class="dock-player">
+    <div class="now-playing">
+      <div id="dockIcon" class="item-badge pill-podcast">🎙️</div>
+      <div style="min-width:0;">
+        <div id="dockTitle" class="now-title">بودكاست: تقنيات المستقبل - حلقة 04</div>
+        <div id="dockMeta" class="now-meta">24.1 MB • جاهز للتشغيل</div>
+      </div>
     </div>
-    <audio id="audioPlayer" controls></audio>
+
+    <div class="transport">
+      <div class="transport-btns">
+        <button class="ctrl-btn" title="السابق" onclick="stepTrack(-1)">⏮</button>
+        <button id="playPauseBtn" class="ctrl-btn play" title="تشغيل/إيقاف" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" title="التالي" onclick="stepTrack(1)">⏭</button>
+      </div>
+      <div class="scrubber">
+        <span id="curTime">00:00</span>
+        <div id="waveBar" class="wave-bar" onclick="seekAudio(event)">
+          <div id="waveFill" class="wave-fill"></div>
+        </div>
+        <span id="durTime">00:00</span>
+      </div>
+    </div>
+
+    <div class="dock-right">
+      <span style="font-size:0.85rem;">🔊</span>
+      <input id="volRange" class="vol-range" type="range" min="0" max="1" step="0.02" value="0.85" oninput="audioEl.volume = this.value" />
+      <a id="dockDownload" class="act-btn" href="#" download>تنزيل ⬇</a>
+    </div>
   </footer>
 
+  <!-- نافذة تسجيل دخول الإدارة -->
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('authModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>تسجيل دخول الإدارة</h3>
+        <button class="remove-file" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <input id="authEmail" class="field" type="email" placeholder="البريد الإلكتروني للإدارة" />
+      <input id="authPass" class="field" type="password" placeholder="كلمة المرور" />
+      <button class="publish-btn" onclick="submitAdminLogin()">دخول لوحة الإدارة</button>
+    </div>
+  </div>
+
+  <!-- نافذة استعراض PDF -->
+  <div id="pdfModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('pdfModal')">
+    <div class="modal-card pdf-modal">
+      <div class="modal-head">
+        <h3 id="pdfModalTitle">استعراض كتاب PDF</h3>
+        <button class="remove-file" onclick="closeModal('pdfModal')">✕</button>
+      </div>
+      <iframe id="pdfFrame" class="pdf-frame" src=""></iframe>
+    </div>
+  </div>
+
+  <audio id="audioEl"></audio>
+
   <script>
-    // ==============================
-    // إعدادات Supabase (ضع بيانات مشروعك هنا لتفعيل النقل بين الأجهزة)
-    // ==============================
-   const SUPABASE_URL = "https://ygrjogaesciajmdisxxt.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_uELF902W0RM6r2ZvOcyytA_L3i-u6_f";;
-    const SUPABASE_BUCKET = "tam34-files"; // اسم الـ Bucket في Supabase Storage
-    const MAX_FILE_SIZE_MB = 50;           // الحد الأقصى لحجم الملف بالميجابايت
-    const LINK_EXPIRY_HOURS = 24;          // مدة صلاحية الرابط المؤقت بالساعات
+    // ====== إعدادات Supabase (ضع بيانات مشروعك هنا) ======
+    const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
+    const BUCKET_NAME = "tam34-media";
+    const MAX_BYTES = 50 * 1024 * 1024;
 
-    const isSupabaseConfigured =
-      SUPABASE_URL.startsWith("https://") &&
-      !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
-      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+    const hasSupabaseConfig =
+      !SUPABASE_URL.includes("YOUR-PROJECT-REF") &&
+      !SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY");
 
-    const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const sb = hasSupabaseConfig ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    // مخزن احتياطي محلي عند عدم وضع مفاتيح Supabase بعد
-    const localRooms = JSON.parse(localStorage.getItem("tam34_rooms") || "{}");
+    // بيانات أولية مطابقة لمعاينة التصميم حتى يتم الربط أو الرفع
+    let items = [
+      {
+        id: "demo-1",
+        title: "كتاب: دليل الإنتاج الصوتي الرقمي.pdf",
+        type: "pdf",
+        size: "14.8 MB",
+        storageKey: "pdf/digital_audio_guide.pdf",
+        url: "",
+        sourceNote: "تم الرفع بواسطة الإدارة"
+      },
+      {
+        id: "demo-2",
+        title: "كاسيتي (لوس أنجلوس).mp3",
+        type: "audio",
+        size: "6.05 MB",
+        storageKey: "audio/1797947868036_track.mp3",
+        url: "",
+        sourceNote: "تم الرفع بواسطة الإدارة"
+      },
+      {
+        id: "demo-3",
+        title: "بودكاست: تقنيات المستقبل - حلقة 04.mp3",
+        type: "podcast",
+        size: "24.1 MB",
+        storageKey: "podcast/future_tech_ep04.mp3",
+        url: "",
+        sourceNote: "تم الرفع بواسطة الإدارة"
+      },
+      {
+        id: "demo-4",
+        title: "كتاب: أساسيات الصوت والموسيقى.pdf",
+        type: "pdf",
+        size: "8.2 MB",
+        storageKey: "pdf/audio_basics.pdf",
+        url: "",
+        sourceNote: "تم الرفع بواسطة الإدارة"
+      }
+    ];
 
-    const fileInput = document.getElementById("fileInput");
-    const fileLabel = document.getElementById("fileLabel");
-    const sendRoom = document.getElementById("sendRoom");
-    const joinRoom = document.getElementById("joinRoom");
-    const sendBtn = document.getElementById("sendBtn");
-    const joinBtn = document.getElementById("joinBtn");
-    const uploadBar = document.getElementById("uploadBar");
-    const sendStatus = document.getElementById("sendStatus");
-    const roomFiles = document.getElementById("roomFiles");
-    const audioPlayer = document.getElementById("audioPlayer");
-    const nowPlaying = document.getElementById("nowPlaying");
-    const playerState = document.getElementById("playerState");
-    const vinylToggle = document.getElementById("vinylToggle");
-    const netStatus = document.getElementById("netStatus");
-    const newsTicker = document.getElementById("newsTicker");
+    let selectedFile = null;
+    let selectedCategory = "audio";
+    let activeFilter = "all";
+    let isAuthenticatedAdmin = !hasSupabaseConfig; // في الوضع المحلي نتيح التجربة مباشرة
+    let activeTrackIndex = 2;
 
-    function updateNet() {
-      const mode = isSupabaseConfigured ? "سحابي متصل" : "وضع محلي تجريبي";
-      netStatus.textContent = navigator.onLine ? mode : "غير متصل بالإنترنت";
-    }
-    window.addEventListener("online", updateNet);
-    window.addEventListener("offline", updateNet);
-    updateNet();
+    const audioEl = document.getElementById("audioEl");
 
-    // تحريك أيقونة المشغل الدائرية مع حالة الصوت
-    audioPlayer.addEventListener("play", () => {
-      vinylToggle.classList.add("playing");
-      vinylToggle.textContent = "⏸";
-      playerState.textContent = "قيد التشغيل الآن...";
-    });
-    audioPlayer.addEventListener("pause", () => {
-      vinylToggle.classList.remove("playing");
-      vinylToggle.textContent = "▶";
-      playerState.textContent = "متوقف مؤقتاً";
-    });
-    audioPlayer.addEventListener("ended", () => {
-      vinylToggle.classList.remove("playing");
-      vinylToggle.textContent = "▶";
-      playerState.textContent = "انتهت الأغنية";
-    });
-    vinylToggle.addEventListener("click", () => {
-      if (!audioPlayer.src) return;
-      if (audioPlayer.paused) audioPlayer.play();
-      else audioPlayer.pause();
-    });
-
-    function pushTickerUpdate(msg) {
-      const span = document.createElement("span");
-      span.className = "ticker-item";
-      span.textContent = msg;
-      newsTicker.prepend(span);
+    // تنظيف اسم الملف نهائياً لمنع خطأ Invalid key
+    function buildSafeKey(fileName, category) {
+      const dot = fileName.lastIndexOf(".");
+      const ext = dot > -1 ? fileName.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, "") : "bin";
+      const baseRaw = dot > -1 ? fileName.slice(0, dot) : fileName;
+      const safeBase = baseRaw.replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") || "file";
+      return `${category}/${Date.now()}_${safeBase}.${ext || "bin"}`;
     }
 
-    fileInput.addEventListener("change", () => {
-      const f = fileInput.files[0];
-      if (!f) {
-        fileLabel.textContent = "اضغط هنا لاختيار ملف أو أغنية";
+    function formatBytes(bytes) {
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor = isError ? "var(--rose)" : "var(--emerald)";
+      el.style.color = isError ? "#fca5a5" : "#6ee7b7";
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function updateAuthUI() {
+      const pill = document.getElementById("cloudStatus");
+      const pillTxt = document.getElementById("cloudStatusText");
+      const btn = document.getElementById("adminAuthBtn");
+      const lbl = document.getElementById("adminAuthLabel");
+      const roleTag = document.getElementById("adminRoleTag");
+      const shell = document.getElementById("mainShell");
+      const panel = document.getElementById("adminPanel");
+
+      if (hasSupabaseConfig) {
+        pill.classList.remove("offline");
+        pillTxt.textContent = "سحابي متصل";
+        btn.classList.toggle("authed", isAuthenticatedAdmin);
+        lbl.textContent = isAuthenticatedAdmin ? "حساب الإدارة: نشط (خروج)" : "حساب الإدارة: تسجيل دخول";
+        roleTag.textContent = isAuthenticatedAdmin ? "إدارة موثقة" : "وضع الزائر";
+        panel.style.display = isAuthenticatedAdmin ? "block" : "none";
+        shell.classList.toggle("visitor-only", !isAuthenticatedAdmin);
+      } else {
+        pill.classList.add("offline");
+        pillTxt.textContent = "وضع محلي (تجريبي)";
+        btn.classList.add("authed");
+        lbl.textContent = "حساب الإدارة: فقط (محلي)";
+        roleTag.textContent = "تجربة محلية";
+        panel.style.display = "block";
+        shell.classList.remove("visitor-only");
+      }
+      renderLibrary();
+    }
+
+    async function handleAuthClick() {
+      if (!hasSupabaseConfig) {
+        showToast("أضف SUPABASE_URL و ANON_KEY لتفعيل تسجيل الدخول السحابي.");
         return;
       }
-      const sizeMB = f.size / 1048576;
-      if (sizeMB > MAX_FILE_SIZE_MB) {
-        fileLabel.textContent = `الملف أكبر من الحد المسموح (${MAX_FILE_SIZE_MB}MB)`;
-        fileInput.value = "";
-        return;
+      if (isAuthenticatedAdmin) {
+        await sb.auth.signOut();
+        isAuthenticatedAdmin = false;
+        updateAuthUI();
+        showToast("تم تسجيل الخروج إلى وضع الزائر.");
+      } else {
+        document.getElementById("authModal").classList.add("open");
       }
-      fileLabel.textContent = `الملف المختار: ${f.name} (${sizeMB.toFixed(2)} MB)`;
-    });
+    }
 
-    function renderItems(code, items) {
-      document.getElementById("statRoom").textContent = code || "-";
-      document.getElementById("statFiles").textContent = items.length;
-      document.getElementById("statAudio").textContent = items.filter(i => i.isAudio).length;
+    async function submitAdminLogin() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast("فشل الدخول: " + error.message, true);
+      isAuthenticatedAdmin = true;
+      closeModal("authModal");
+      updateAuthUI();
+      showToast("مرحباً بك في لوحة إدارة Tam34.");
+    }
 
-      roomFiles.innerHTML = items.length
-        ? ""
-        : `<small style="color:var(--muted)">لا توجد ملفات في هذه الغرفة بعد.</small>`;
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
 
-      items.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "item-row";
+    function pickCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === cat));
+      refreshFilePreview();
+    }
 
-        const title = document.createElement("span");
-        title.textContent = item.name;
-        row.appendChild(title);
+    function handleSelectedFile(file) {
+      if (!file) return;
+      if (file.size > MAX_BYTES) return showToast("حجم الملف يتجاوز الحد الأقصى 50MB.", true);
+      selectedFile = file;
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".pdf")) pickCategory("pdf");
+      else if (lower.includes("podcast") || lower.includes("بودكاست")) pickCategory("podcast");
+      else pickCategory("audio");
 
-        const actions = document.createElement("div");
-        actions.className = "item-actions";
+      if (!document.getElementById("titleInput").value.trim()) {
+        document.getElementById("titleInput").value = file.name;
+      }
+      refreshFilePreview();
+    }
 
-        if (item.isAudio) {
-          const playBtn = document.createElement("button");
-          playBtn.textContent = "تشغيل";
-          playBtn.onclick = () => {
-            audioPlayer.src = item.url;
-            audioPlayer.play();
-            nowPlaying.textContent = item.name;
-          };
-          actions.appendChild(playBtn);
+    function refreshFilePreview() {
+      const box = document.getElementById("filePreview");
+      if (!selectedFile) return box.classList.remove("show");
+      box.classList.add("show");
+      const tag = document.getElementById("previewTag");
+      tag.className = "tag-box tag-" + selectedCategory;
+      tag.textContent = selectedCategory === "pdf" ? "PDF" : selectedCategory === "podcast" ? "POD" : "MP3";
+      document.getElementById("previewName").textContent = selectedFile.name;
+      document.getElementById("previewSize").textContent = formatBytes(selectedFile.size);
+      document.getElementById("progressBar").style.width = "100%";
+      document.getElementById("previewStatus").textContent = "جاهز للرفع والتحديث العام";
+      document.getElementById("keyPreview").textContent = "Storage Key: " + buildSafeKey(selectedFile.name, selectedCategory);
+    }
+
+    function clearSelectedFile() {
+      selectedFile = null;
+      document.getElementById("fileInput").value = "";
+      document.getElementById("titleInput").value = "";
+      document.getElementById("filePreview").classList.remove("show");
+    }
+
+    async function publishFile() {
+      if (!selectedFile) return showToast("اختر ملفاً أولاً.", true);
+      const title = document.getElementById("titleInput").value.trim() || selectedFile.name;
+      const storageKey = buildSafeKey(selectedFile.name, selectedCategory);
+      const size = formatBytes(selectedFile.size);
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true;
+
+      try {
+        if (hasSupabaseConfig) {
+          if (!isAuthenticatedAdmin) throw new Error("يجب تسجيل دخول الإدارة أولاً.");
+          const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(storageKey, selectedFile, { upsert: false });
+          if (upErr) throw upErr;
+
+          const { data: pub } = sb.storage.from(BUCKET_NAME).getPublicUrl(storageKey);
+          const { data: inserted, error: dbErr } = await sb
+            .from("library_files")
+            .insert([{ title, type: selectedCategory, size_text: size, storage_key: storageKey, public_url: pub.publicUrl }])
+            .select()
+            .single();
+          if (dbErr) throw dbErr;
+
+          items.unshift({
+            id: inserted.id,
+            title: inserted.title,
+            type: inserted.type,
+            size: inserted.size_text,
+            storageKey: inserted.storage_key,
+            url: inserted.public_url,
+            sourceNote: "تم الرفع بواسطة الإدارة"
+          });
+        } else {
+          const localUrl = URL.createObjectURL(selectedFile);
+          items.unshift({
+            id: "local-" + Date.now(),
+            title,
+            type: selectedCategory,
+            size,
+            storageKey,
+            url: localUrl,
+            sourceNote: "تم الرفع محلياً"
+          });
         }
 
-        const dl = document.createElement("a");
-        dl.href = item.url;
-        dl.download = item.name;
-        dl.target = "_blank";
-        dl.textContent = "تحميل";
-        actions.appendChild(dl);
+        clearSelectedFile();
+        renderLibrary();
+        showToast("تم نشر الملف في المكتبة العامة بنجاح.");
+      } catch (err) {
+        showToast("فشل الرفع: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
-        row.appendChild(actions);
-        roomFiles.appendChild(row);
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll(".filter-tab").forEach(b => b.classList.toggle("active", b.dataset.filter === filter));
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = items.filter(it => {
+        const matchType = activeFilter === "all" || it.type === activeFilter;
+        const matchText = !q || it.title.toLowerCase().includes(q);
+        return matchType && matchText;
       });
-    }
 
-    async function loadRoom(code) {
-      const clean = code.trim();
-      if (!clean) return;
-
-      if (sb) {
-        const { data, error } = await sb
-          .from("room_files")
-          .select("*")
-          .eq("room_code", clean)
-          .gt("expires_at", new Date().toISOString())
-          .order("created_at", { ascending: false });
-
-        if (error) {
-          sendStatus.textContent = "خطأ في جلب ملفات الغرفة من Supabase.";
-          return;
-        }
-        renderItems(clean, (data || []).map(r => ({
-          name: r.file_name,
-          url: r.file_url,
-          isAudio: Boolean(r.is_audio)
-        })));
-      } else {
-        renderItems(clean, localRooms[clean] || []);
-      }
-    }
-
-    sendBtn.addEventListener("click", async () => {
-      const file = fileInput.files[0];
-      const code = sendRoom.value.trim();
-      if (!file || !code) {
-        sendStatus.textContent = "اختر ملفاً وأدخل كود الغرفة أولاً.";
+      const list = document.getElementById("itemsList");
+      if (!filtered.length) {
+        list.innerHTML = `<div style="text-align:center; padding:34px; color:var(--muted);">لا توجد ملفات مطابقة للتصفية الحالية.</div>`;
         return;
       }
 
-      uploadBar.style.width = "25%";
+      list.innerHTML = filtered.map(it => {
+        const isPdf = it.type === "pdf";
+        const badgeClass = isPdf ? "tag-pdf" : it.type === "podcast" ? "tag-podcast" : "tag-audio";
+        const badgeText = isPdf ? "PDF" : it.type === "podcast" ? "🎙️" : "🎵";
+        const pillClass = isPdf ? "pill-pdf" : it.type === "podcast" ? "pill-podcast" : "pill-audio";
+        const pillText = isPdf ? "كتاب PDF" : it.type === "podcast" ? "بودكاست" : "صوت";
 
-      if (sb) {
-        const path = `${code}/${Date.now()}_${file.name}`;
-        const { error: upErr } = await sb.storage.from(SUPABASE_BUCKET).upload(path, file);
-        if (upErr) {
-          sendStatus.textContent = `فشل الرفع: ${upErr.message}`;
-          uploadBar.style.width = "0%";
-          return;
-        }
+        const primaryAction = isPdf
+          ? `<button class="act-btn view" onclick="openPdf('${it.id}')">استعراض 👁</button>`
+          : `<button class="act-btn primary" onclick="playById('${it.id}')">تشغيل ▶</button>`;
 
-        uploadBar.style.width = "70%";
-        const { data: signed } = await sb.storage
-          .from(SUPABASE_BUCKET)
-          .createSignedUrl(path, LINK_EXPIRY_HOURS * 3600);
+        const downloadAttr = it.url ? `href="${it.url}" download="${encodeURIComponent(it.title)}"` : `href="javascript:void(0)" onclick="showToast('ارفع ملفاً حقيقياً أو اربط Supabase للتحميل المباشر.')"`;
+        const delBtn = isAuthenticatedAdmin
+          ? `<button class="act-btn danger" onclick="deleteItem('${it.id}')">حذف</button>`
+          : "";
 
-        const expiresAt = new Date(Date.now() + LINK_EXPIRY_HOURS * 3600 * 1000).toISOString();
-        await sb.from("room_files").insert({
-          room_code: code,
-          file_name: file.name,
-          file_url: signed?.signedUrl || "",
-          is_audio: file.type.startsWith("audio/"),
-          expires_at: expiresAt
-        });
+        return `
+          <article class="item-row">
+            <div class="item-main">
+              <div class="item-badge ${badgeClass}">${badgeText}</div>
+              <div>
+                <div class="item-title">${escapeHtml(it.title)}</div>
+                <div class="item-sub">
+                  <span>${it.size}</span>
+                  <span>•</span>
+                  <span>${escapeHtml(it.sourceNote || "تم الرفع بواسطة الإدارة")}</span>
+                </div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <span class="pill-type ${pillClass}">${pillText}</span>
+              ${primaryAction}
+              <a class="act-btn" ${downloadAttr}>تنزيل ⬇</a>
+              ${delBtn}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
 
-        uploadBar.style.width = "100%";
-        sendStatus.textContent = `تم رفع "${file.name}" إلى الغرفة ${code} (صالح لمدة ${LINK_EXPIRY_HOURS} ساعة).`;
-      } else {
-        const url = URL.createObjectURL(file);
-        localRooms[code] = localRooms[code] || [];
-        localRooms[code].unshift({ name: file.name, url, isAudio: file.type.startsWith("audio/") });
-        uploadBar.style.width = "100%";
-        sendStatus.textContent = `تمت إضافة "${file.name}" إلى الغرفة ${code} (وضع تجريبي محلي).`;
+    function openPdf(id) {
+      const it = items.find(x => String(x.id) === String(id));
+      if (!it) return;
+      if (!it.url) return showToast("هذا كتاب تجريبي؛ ارفع ملف PDF فعلي لاستعراضه.");
+      document.getElementById("pdfModalTitle").textContent = it.title;
+      document.getElementById("pdfFrame").src = it.url;
+      document.getElementById("pdfModal").classList.add("open");
+    }
+
+    function playById(id) {
+      const playable = items.filter(x => x.type !== "pdf");
+      const idx = playable.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+      activeTrackIndex = idx;
+      const track = playable[idx];
+
+      document.getElementById("dockTitle").textContent = track.title;
+      document.getElementById("dockMeta").textContent = `${track.size} • ${track.type === "podcast" ? "بودكاست" : "أغاني وصوتيات"}`;
+      const icon = document.getElementById("dockIcon");
+      icon.className = "item-badge " + (track.type === "podcast" ? "pill-podcast" : "pill-audio");
+      icon.textContent = track.type === "podcast" ? "🎙️" : "🎵";
+
+      const dl = document.getElementById("dockDownload");
+      dl.href = track.url || "#";
+      dl.setAttribute("download", track.title);
+
+      if (!track.url) {
+        return showToast("عنصر تجريبي؛ ارفع ملف MP3 لتشغيله في المشغل السفلي.");
       }
+      audioEl.src = track.url;
+      audioEl.play();
+    }
 
-      pushTickerUpdate(`جديد في الغرفة ${code}: ${file.name}`);
-      joinRoom.value = code;
-      await loadRoom(code);
+    function togglePlay() {
+      if (!audioEl.src) {
+        const firstPlayable = items.find(x => x.type !== "pdf" && x.url);
+        if (firstPlayable) return playById(firstPlayable.id);
+        return showToast("ارفع مقطعاً صوتياً أو بودكاست أولاً.");
+      }
+      if (audioEl.paused) audioEl.play();
+      else audioEl.pause();
+    }
+
+    function stepTrack(dir) {
+      const playable = items.filter(x => x.type !== "pdf");
+      if (!playable.length) return;
+      activeTrackIndex = (activeTrackIndex + dir + playable.length) % playable.length;
+      playById(playable[activeTrackIndex].id);
+    }
+
+    function seekAudio(e) {
+      if (!audioEl.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.min(Math.max((rect.right - e.clientX) / rect.width, 0), 1);
+      audioEl.currentTime = ratio * audioEl.duration;
+    }
+
+    async function deleteItem(id) {
+      const it = items.find(x => String(x.id) === String(id));
+      if (!it || !confirm(`حذف "${it.title}" من المكتبة العامة؟`)) return;
+      try {
+        if (hasSupabaseConfig && !String(it.id).startsWith("demo-")) {
+          if (it.storageKey) await sb.storage.from(BUCKET_NAME).remove([it.storageKey]);
+          const { error } = await sb.from("library_files").delete().eq("id", it.id);
+          if (error) throw error;
+        }
+        items = items.filter(x => String(x.id) !== String(id));
+        renderLibrary();
+        showToast("تم حذف الملف.");
+      } catch (err) {
+        showToast("تعذر الحذف: " + err.message, true);
+      }
+    }
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec)) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    audioEl.addEventListener("play", () => document.getElementById("playPauseBtn").textContent = "❚❚");
+    audioEl.addEventListener("pause", () => document.getElementById("playPauseBtn").textContent = "▶");
+    audioEl.addEventListener("timeupdate", () => {
+      document.getElementById("curTime").textContent = fmtTime(audioEl.currentTime);
+      document.getElementById("durTime").textContent = fmtTime(audioEl.duration);
+      const pct = audioEl.duration ? (audioEl.currentTime / audioEl.duration) * 100 : 0;
+      document.getElementById("waveFill").style.width = pct + "%";
     });
+    audioEl.addEventListener("ended", () => stepTrack(1));
 
-    joinBtn.addEventListener("click", () => loadRoom(joinRoom.value));
+    const dz = document.getElementById("dropzone");
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+    dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("drag"); handleSelectedFile(e.dataTransfer.files[0]); });
+    document.getElementById("fileInput").addEventListener("change", e => handleSelectedFile(e.target.files[0]));
+
+    async function initApp() {
+      if (hasSupabaseConfig) {
+        const { data: sess } = await sb.auth.getSession();
+        isAuthenticatedAdmin = Boolean(sess?.session);
+        const { data, error } = await sb.from("library_files").select("*").order("created_at", { ascending: false });
+        if (!error && Array.isArray(data)) {
+          items = data.map(r => ({
+            id: r.id,
+            title: r.title,
+            type: r.type,
+            size: r.size_text,
+            storageKey: r.storage_key,
+            url: r.public_url,
+            sourceNote: "تم الرفع بواسطة الإدارة"
+          }));
+        }
+      }
+      updateAuthUI();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
